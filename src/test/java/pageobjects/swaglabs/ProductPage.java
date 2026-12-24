@@ -7,10 +7,10 @@ import java.util.List;
 
 
 public class ProductPage extends BaseClass{
-    private final By productNameXpath = new By.ByXPath("//div[@class='inventory_details_name large_size']");
-    private final By addToCartButton = new By.ByXPath("//button[@class='btn btn_primary btn_small btn_inventory']");
-    private final By removeFromCartButton = new By.ByXPath("//button[@class='btn btn_secondary btn_small btn_inventory']");
-    private final By productPrice = new By.ByClassName("inventory_details_price");
+    private final By productNameXpath = By.xpath("//div[@class='inventory_details_name large_size']");
+    private final By addToCartButton = By.xpath("//button[@class='btn btn_primary btn_small btn_inventory']");
+    private final By removeFromCartButton = By.xpath("//button[@class='btn btn_secondary btn_small btn_inventory']");
+    private final By productPrice = By.className("inventory_details_price");
 
     public ProductPage(WebDriver driver) {
         super(driver);

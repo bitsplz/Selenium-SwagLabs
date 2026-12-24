@@ -5,8 +5,8 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
 public class HomePage extends BaseClass {
-    By filter = new By.ByXPath("//select[@class='product_sort_container']");
-    By pageHeading = new By.ByXPath("//span[contains(text(),'Products')]");
+    By filter = By.xpath("//select[@class='product_sort_container']");
+    By pageHeading = By.xpath("//span[contains(text(),'Products')]");
 
     public HomePage(WebDriver driver) {
         super(driver);

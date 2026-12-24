@@ -4,8 +4,9 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class LoginTests extends BaseTest{
     LoginPage loginPage;
@@ -29,24 +30,24 @@ public class LoginTests extends BaseTest{
     public void login(String username, String password){
         loginPage.login(username, password,false);
         if(username.equalsIgnoreCase("locked_out_user")){
-            Assert.assertEquals(loginPage.getErrorMessageText(), "Epic sadface: Sorry, this user has been locked out.");
+            assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
         else {
             HomePage homePage = new HomePage(driver);
             String login_text = homePage.getPageHeading();
-            Assert.assertEquals(login_text, "Products");
+            assertThat(login_text).isEqualTo("Products");
         }
     }
     @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully pressing Enter")
     public void loginEnter(String username, String password){
         loginPage.login(username, password,false);
         if(username.equalsIgnoreCase("locked_out_user")){
-            Assert.assertEquals(loginPage.getErrorMessageText(), "Epic sadface: Sorry, this user has been locked out.");
+            assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
         else {
             HomePage homePage = new HomePage(driver);
             String login_text = homePage.getPageHeading();
-            Assert.assertEquals(login_text, "Products");
+            assertThat(login_text).isEqualTo("Products");
         }
     }
     @Test(description = "Verify user should Log out Successfully", priority = 5)
@@ -54,18 +55,18 @@ public class LoginTests extends BaseTest{
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         loginPage.logout();
         String url = driver.getCurrentUrl();
-        Assert.assertEquals(url, properties.getProperty("URL"));
+        assertThat(url).isEqualTo(properties.getProperty("URL"));
     }
     @Test(description = "Verify user should not Log in with invalid email")
     public void loginInvalidEmail(){
         loginPage.login(properties.getProperty("invalid_username"), properties.getProperty("password"),false);
-        Assert.assertTrue(loginPage.getErrorMessage().isDisplayed());
-        Assert.assertEquals(loginPage.getErrorMessageText(), properties.getProperty("invalid_login_error"));
+        assertThat(loginPage.getErrorMessage().isDisplayed()).isTrue();
+        assertThat(loginPage.getErrorMessageText()).isEqualTo(properties.getProperty("invalid_login_error"));
     }
     @Test(description = "Verify user should not Log in with invalid password")
     public void loginInvalidPassword(){
         loginPage.login(properties.getProperty("username"), properties.getProperty("invalid_password"),true);
-        Assert.assertTrue(loginPage.getErrorMessage().isDisplayed());
-        Assert.assertEquals(loginPage.getErrorMessageText(), properties.getProperty("invalid_login_error"));
+        assertThat(loginPage.getErrorMessage().isDisplayed()).isTrue();
+        assertThat(loginPage.getErrorMessageText()).isEqualTo(properties.getProperty("invalid_login_error"));
     }
 }

@@ -1,11 +1,12 @@
 package tests.SwagLabs;
 
-import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class HomePageTests extends BaseTest{
     HomePage homePage;
@@ -21,31 +22,31 @@ public class HomePageTests extends BaseTest{
     @Test(description = "Verify Filter should be applied successfully")
     public void applyFilter(){
         homePage.applyFilter(properties.getProperty("sort_filter"));
-        Assert.assertEquals(homePage.getAppliedFilter(), properties.getProperty("sort_filter_text"));
+        assertThat(homePage.getAppliedFilter()).isEqualTo(properties.getProperty("sort_filter_text"));
     }
     @Test(description = "Verify product page should be opened successfully")
     public void goToProductPage(){
         homePage.clickOnProductName(properties.getProperty("product_name"));
         ProductPage productPage = new ProductPage(driver);
-        Assert.assertEquals(productPage.getProductName(), properties.getProperty("product_name"));
+        assertThat(productPage.getProductName()).isEqualTo(properties.getProperty("product_name"));
     }
     @Test(description = "Verify product should be added to cart successfully")
     public void addToCart(){
-        Assert.assertTrue(homePage.getAddToCart(3).isDisplayed());
+        assertThat(homePage.getAddToCart(3).isDisplayed()).isTrue();
         homePage.clickOnAddToCart(3);
-        Assert.assertTrue(homePage.getRemoveFromCart(3).isDisplayed());
-        Assert.assertEquals(homePage.getCartCount(), 1);
+        assertThat(homePage.getRemoveFromCart(3).isDisplayed()).isTrue();
+        assertThat(homePage.getCartCount()).isEqualTo(1);
         homePage.clickOnAddToCart(4);
-        Assert.assertEquals(homePage.getCartCount(), 2);
+        assertThat(homePage.getCartCount()).isEqualTo(2);
         homePage.resetAppState();
     }
     @Test(description = "Verify product should be removed from cart successfully")
     public void removeFromCart(){
         homePage.clickOnAddToCart(3);
         homePage.clickOnAddToCart(2);
-        Assert.assertEquals(homePage.getCartCount(), 2);
+        assertThat(homePage.getCartCount()).isEqualTo(2);
         homePage.clickOnRemoveFromCart(2);
-        Assert.assertEquals(homePage.getCartCount(), 1);
+        assertThat(homePage.getCartCount()).isEqualTo(1);
         homePage.resetAppState();
     }
 }

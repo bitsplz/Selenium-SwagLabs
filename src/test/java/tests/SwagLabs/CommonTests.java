@@ -1,6 +1,5 @@
 package tests.SwagLabs;
 
-import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
@@ -8,6 +7,8 @@ import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
 import java.util.Iterator;
 import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class CommonTests extends BaseTest{
     LoginPage loginPage;
@@ -18,29 +19,29 @@ public class CommonTests extends BaseTest{
     }
     @Test(description = "Verify Page titles")
     public void verifyPageTitles(){
-        Assert.assertEquals(loginPage.getPageTitle(),properties.getProperty("page_title"));
+        assertThat(loginPage.getPageTitle()).isEqualTo(properties.getProperty("page_title"));
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(driver);
-        Assert.assertEquals(homePage.getPageTitle(),properties.getProperty("page_title"));
+        assertThat(homePage.getPageTitle()).isEqualTo(properties.getProperty("page_title"));
         homePage.clickOnProductName(properties.getProperty("product_name"));
         ProductPage productPage = new ProductPage(driver);
-        Assert.assertEquals(productPage.getPageTitle(),properties.getProperty("page_title"));
+        assertThat(productPage.getPageTitle()).isEqualTo(properties.getProperty("page_title"));
     }
     @Test(description = "Verify Page URLs")
     public void verifyPageURL(){
-        Assert.assertEquals(loginPage.getPageURL(),properties.getProperty("URL"));
+        assertThat(loginPage.getPageURL()).isEqualTo(properties.getProperty("URL"));
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(driver);
-        Assert.assertEquals(homePage.getPageURL(),properties.getProperty("home_page_url"));
+        assertThat(homePage.getPageURL()).isEqualTo(properties.getProperty("home_page_url"));
         homePage.clickOnProductName(properties.getProperty("product_name"));
         ProductPage productPage = new ProductPage(driver);
         String s = productPage.getPageURL();
-        Assert.assertEquals(properties.getProperty("product_page_url"), s.substring(0, s.length() - 1));
+        assertThat(properties.getProperty("product_page_url")).isEqualTo(s.substring(0, s.length() - 1));
     }
 
     @Test(description = "Use Assertion on page source")
     public void verifyPageSourceElement(){
-        Assert.assertTrue(loginPage.getPageSource().contains("<meta name=\"description\" content=\"Sauce Labs Swag Labs app\">"));
+        assertThat(loginPage.getPageSource()).contains("<meta name=\"description\" content=\"Sauce Labs Swag Labs app\">");
     }
 
     @Test(description = "Verify social media links in footer are working")
@@ -62,11 +63,11 @@ public class CommonTests extends BaseTest{
                 driver.switchTo().window(ChildWindow);
                 childPageTitle = driver.getTitle();
                 if(childPageTitle.equalsIgnoreCase("twitter.com")){
-                    Assert.assertTrue(true);
+                    assertThat(true).isTrue();
                 } else if (childPageTitle.equalsIgnoreCase("www.facebook.com")) {
-                    Assert.assertTrue(true);
+                    assertThat(true).isTrue();
                 } else if (childPageTitle.equalsIgnoreCase("www.linkedin.com")) {
-                    Assert.assertTrue(true);
+                    assertThat(true).isTrue();
                 }
                 driver.close();
             }

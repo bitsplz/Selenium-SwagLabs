@@ -17,15 +17,15 @@ public class BaseClass {
     protected final Properties properties;
     protected final Properties XPATH;
     protected final Actions actions;
-    protected final By hamburgerMenu = new By.ByXPath("//button[@id='react-burger-menu-btn']");
-    protected final By cartCount = new By.ByXPath("//div[@id='shopping_cart_container']/a/span");
-    protected final By logoutButton = new By.ByXPath("//a[@id='logout_sidebar_link']");
-    protected final By resetAppButton = new By.ByXPath("//a[@id='reset_sidebar_link']");
-    protected final By closeMenu = new By.ById("react-burger-cross-btn");
+    protected final By hamburgerMenu = By.xpath("//button[@id='react-burger-menu-btn']");
+    protected final By cartCount = By.xpath("//div[@id='shopping_cart_container']/a/span");
+    protected final By logoutButton = By.xpath("//a[@id='logout_sidebar_link']");
+    protected final By resetAppButton = By.xpath("//a[@id='reset_sidebar_link']");
+    protected final By closeMenu = By.id("react-burger-cross-btn");
     //social  media links in footer
-    private final By facebookLink = new By.ByXPath("//a[contains(text(),'Facebook')]");
-    private final By linkedinLink = new By.ByXPath("//a[contains(text(),'LinkedIn')]");
-    private final By twitterLink = new By.ByXPath("//a[contains(text(),'Twitter')]");
+    private final By facebookLink = By.xpath("//a[contains(text(),'Facebook')]");
+    private final By linkedinLink = By.xpath("//a[contains(text(),'LinkedIn')]");
+    private final By twitterLink = By.xpath("//a[contains(text(),'Twitter')]");
 
     public BaseClass(WebDriver driver){
         this.driver = driver;

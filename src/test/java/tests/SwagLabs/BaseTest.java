@@ -21,8 +21,6 @@ public class BaseTest {
     public void setupBeforeTest(){
         this.options = new ChromeOptions();
         this.options.addArguments("start-maximized");
-        System.setProperty("webdriver.http.factory", "jdk-http-client");
-        System.setProperty("webdriver.chrome.driver","C:\\Users\\mujtaba.afzal\\Documents\\ChromeDriver\\chromedriver.exe");
         this.driver = new ChromeDriver(this.options);
         this.properties = UtilsConfig.getProperties("SwagLabs");
         this.XPATH = UtilsConfig.getProperties("xpath");

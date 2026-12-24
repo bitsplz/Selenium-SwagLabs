@@ -1,11 +1,12 @@
 package tests.SwagLabs;
 
-import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class ProductPageTests extends BaseTest{
     HomePage homePage;
@@ -23,14 +24,14 @@ public class ProductPageTests extends BaseTest{
     @Test(description = "Verify add to cart should work on product page successfully")
     public void addToCartProductPage() {
         productPage.getAddToCartButton().click();
-        Assert.assertEquals(homePage.getCartCount(), 1);
+        assertThat(homePage.getCartCount()).isEqualTo(1);
         productPage.resetAppState();
     }
     @Test(description = "Verify remove from cart should work on product page successfully")
     public void removeFromCartProductPage() {
         productPage.getAddToCartButton().click();
-        Assert.assertEquals(homePage.getCartCount(), 1);
+        assertThat(homePage.getCartCount()).isEqualTo(1);
         productPage.getRemoveFromCartButton().click();
-        Assert.assertEquals(productPage.getCartCountList().size(), 0);
+        assertThat(productPage.getCartCountList()).hasSize(0);
     }
 }

@@ -18,6 +18,7 @@
         <jspecify.version>1.0.1</jspecify.version>
         <byte-buddy.version>1.18.17</byte-buddy.version>
         <slf4j.version>2.0.20</slf4j.version>
+        <logback.version>1.5.22</logback.version>
         <aspectj.version>1.9.27</aspectj.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
@@ -72,6 +73,12 @@
         <dependency>
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-testng</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>${logback.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

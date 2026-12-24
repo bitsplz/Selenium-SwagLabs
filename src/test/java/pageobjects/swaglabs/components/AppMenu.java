@@ -1,5 +1,6 @@
 package pageobjects.swaglabs.components;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -17,6 +18,7 @@ public final class AppMenu {
         this.waits = waits;
     }
 
+    @Step("Log out")
     public void logout() {
         waits.untilClickable(OPEN_BUTTON).click();
         waits.untilVisible(LOGOUT_LINK).click();

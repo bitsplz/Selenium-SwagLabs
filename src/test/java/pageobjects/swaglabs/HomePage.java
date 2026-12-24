@@ -1,5 +1,6 @@
 package pageobjects.swaglabs;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -18,6 +19,7 @@ public class HomePage extends BasePage {
         this.inventory = new InventoryList(driver, waits);
     }
 
+    @Step("Apply inventory filter")
     public void applyFilter(String value) {
         new Select(waits.untilVisible(FILTER)).selectByValue(value);
     }
@@ -30,6 +32,7 @@ public class HomePage extends BasePage {
         return waits.untilVisible(PAGE_HEADING).getText();
     }
 
+    @Step("Open product details")
     public void clickOnProductName(String productName) {
         inventory.openProduct(productName);
     }

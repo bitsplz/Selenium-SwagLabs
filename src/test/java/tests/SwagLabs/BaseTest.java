@@ -6,6 +6,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.asserts.SoftAssert;
 import utils.ConfigurationManager;
 import utils.DriverFactory;
+import utils.ReportingListener;
 import workflows.SwagLabsWorkflows;
 
 import java.util.Properties;
@@ -17,7 +18,7 @@ public class BaseTest {
     @BeforeMethod(alwaysRun = true)
     public void setupBeforeTest() {
         this.softAssert = new SoftAssert();
-        DriverFactory.startDriver();
+        ReportingListener.recordBrowserContext(DriverFactory.startDriver());
     }
 
     @AfterMethod(alwaysRun = true)

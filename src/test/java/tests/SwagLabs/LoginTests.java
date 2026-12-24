@@ -1,15 +1,25 @@
 package tests.SwagLabs;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
+import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
-import org.testng.annotations.Test;
+import utils.ReportingListener;
 
 import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Listeners(ReportingListener.class)
+@Epic("Swag Labs")
+@Feature("Authentication")
+@Severity(SeverityLevel.BLOCKER)
 public class LoginTests extends BaseTest{
     LoginPage loginPage;
 

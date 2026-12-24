@@ -1,17 +1,28 @@
 package tests.SwagLabs;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
 import pageobjects.swaglabs.components.SocialNetwork;
 import pageobjects.swaglabs.components.Waits;
+import utils.ReportingListener;
+
 import java.util.Iterator;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Listeners(ReportingListener.class)
+@Epic("Swag Labs")
+@Feature("Navigation and browser behavior")
+@Severity(SeverityLevel.NORMAL)
 public class CommonTests extends BaseTest{
     LoginPage loginPage;
     @BeforeMethod

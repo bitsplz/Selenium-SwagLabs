@@ -1,5 +1,6 @@
 package pageobjects.swaglabs;
 
+import io.qameta.allure.Step;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -15,6 +16,7 @@ public class LoginPage extends BasePage {
         super(driver);
     }
 
+    @Step("Submit login form")
     public void login(String username, String password, boolean enterKey) {
         waits.untilVisible(USERNAME).sendKeys(username);
         waits.untilVisible(PASSWORD).sendKeys(password);

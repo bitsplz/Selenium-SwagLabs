@@ -87,9 +87,15 @@ documentation.
   `LoginTests` because no other tests consume that dataset.
 - **Driver and diagnostics:** `DriverFactory` already owns browser creation,
   configuration, and thread-local lifecycle, so it remains the single driver
-  entry point. The current suite has no screenshot retention or failure
-  attachment policy; no listener or screenshot framework was added without one.
-  Existing TestNG/Allure reporting remains in place. Standard argument and state
+  entry point. TestNG's existing Allure adapter supplies test status, duration,
+  descriptions, exception reporting, and feature/severity labels. A focused
+  listener adds safe environment metadata and structured execution logs. On
+  failure, screenshots are limited to the Swag Labs host and editable fields are
+  cleared first; page source is omitted because arbitrary page content cannot be
+  reliably sanitized. Browser console output is off by default and can be
+  enabled with `-Dreport.browserLogs.onFailure=true`; only warnings/errors from
+  the allowlisted host are attached after redaction. Retry reporting is
+  unnecessary because no retry mechanism is configured. Standard argument and state
   exceptions provide actionable configuration errors; custom exception types
   would not add useful recovery or classification here.
 
@@ -133,6 +139,52 @@ documentation.
   sizing, and teardown. They do not exercise public-app workflows, Grid,
   Firefox/Edge, or the external social-window flow; those integrations remain
   unverified because the app suite uses public sites and can mutate remote state.
+
+### Reporting and logging
+
+The existing Allure TestNG adapter records passed, failed, and skipped tests,
+execution duration, test descriptions, and exception details. Test classes add
+feature and severity labels; login and other page actions use static Allure
+steps. Credentials and data-provider arguments are removed from Allure
+parameters. Failure messages are sanitized before Allure receives them.
+
+Failure screenshots are captured only on `saucedemo.com` and
+`www.saucedemo.com`, after clearing form values; page source is not attached
+because it can contain arbitrary user data. Browser console logs are disabled
+unless explicitly enabled and are restricted to warning/error entries from the
+same host allowlist. Even sanitized browser logs can contain application-specific
+data, so enable them only for controlled test data. Logs use SLF4J with Logback;
+the console pattern includes suite, test, thread, and browser context without
+logging test arguments or credentials. Set `LOG_LEVEL` to `DEBUG`, `INFO`,
+`WARN`, or `ERROR` (default `INFO`).
+
+Generate and open a static report:
+
+```text
+mvn clean test
+allure generate target/allure-results --clean -o target/allure-report
+allure open target/allure-report
+```
+
+For a temporary local server, use `allure serve target/allure-results`.
+Environment metadata is written to the Allure results directory. TestNG remains
+serial; thread-aware logging and `ThreadLocal` drivers are ready for a future
+parallel run, but existing mutable test fields have not been parallelized.
+
+Reporting validation used a temporary TestNG fixture that loaded only a local
+`data:` page. Its passing case produced a passed Allure result with browser and
+version metadata plus a static step. Its intentional assertion failure produced
+one failed Allure result with a linked, redacted screenshot; the test-result JSON
+and Surefire text report contained no fixture credentials or email marker. The
+temporary fixture was removed after validation. The safe reporting regression
+command is:
+
+```powershell
+mvn '-Dtest=utils.PrivacySanitizerTest,utils.ConfigurationManagerTest,utils.TimeoutConfigurationTest,utils.DriverFactorySmokeTest' '-Dwebdriver.headless=true' test
+```
+
+This command runs only configuration, sanitization, and local browser lifecycle
+tests; it does not navigate to the public demo application.
 
 ## Technologies:
 - Selenium WebDriver

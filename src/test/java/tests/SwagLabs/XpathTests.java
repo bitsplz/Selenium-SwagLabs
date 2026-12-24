@@ -1,13 +1,23 @@
 package tests.SwagLabs;
 
+import io.qameta.allure.Epic;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.components.Waits;
+import utils.ReportingListener;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Listeners(ReportingListener.class)
+@Epic("Swag Labs")
+@Feature("Locator examples")
+@Severity(SeverityLevel.MINOR)
 public class XpathTests extends BaseTest {
     WebElement element;
     @BeforeMethod

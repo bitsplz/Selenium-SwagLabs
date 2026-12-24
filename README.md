@@ -1,8 +1,29 @@
 # Selenium-SwagLabs Automation
-> Example project developed to perform automated tests on the website [SwagLabs](https://www.saucedemo.com/)
+
+Test automation for the Swag Labs demo, using Java, Selenium WebDriver, TestNG,
+and Maven. The application and XPath exercise tests use live public websites;
+the safe driver/configuration smoke tests do not navigate to them.
+
+## Documentation
+
+- [Architecture](ARCHITECTURE.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Migration and verification report](MIGRATION_REPORT.md)
+- [Copilot coding instructions](.github/copilot-instructions.md)
 
 
 ## Installation
+### Prerequisites
+
+- JDK 21.
+- Maven 3.x. The repository does not include a Maven wrapper or pin a Maven
+  distribution; check the installed versions with `java -version` and
+  `mvn -version`.
+- Chrome for the default local smoke test. Selenium Manager resolves the driver.
+  Driver downloads may require network or proxy access on a fresh machine.
+- Allure CLI only when generating or opening an HTML report.
+
 ### Clone
 
 - Clone this repository to your local machine using the command below:
@@ -16,8 +37,16 @@
 ```
 	$ mvn clean test
 ```
+
+This command includes UI regression tests against the public Swag Labs demo and
+the public XPath exercise page. It is not a safe-only smoke command.
+
 OR
 > Execute the [xml runner](src/test/java/SwagLabRunner.xml) to run all tests in the project
+
+The TestNG XML suite is not selected by the Maven configuration; run it with a
+TestNG-capable IDE/runner. Maven commands below use Surefire test and group
+selection.
 
 ### Browser configuration
 
@@ -276,17 +305,7 @@ mvn '-Dtest=utils.PrivacySanitizerTest,utils.ConfigurationManagerTest,utils.Time
 This command runs only configuration, sanitization, and local browser lifecycle
 tests; it does not navigate to the public demo application.
 
-## Technologies:
-- Selenium WebDriver
-- Java
-- Maven
-
-## Patterns
-- Page Object Model
-
-## Reports
-* To view allure report, execute the following command:
-```
-    $ allure serve allure-results
-```
-* To view testNg report of test, access the file: */test-output/emailable-report.html*
+The repository also contains tracked `allure-results/` and
+`test-output/emailable-report.html` artifacts from earlier runs. They are
+historical samples, not evidence of the current branch's latest test results.
+Use `target/allure-results` and `target/surefire-reports` for new local runs.

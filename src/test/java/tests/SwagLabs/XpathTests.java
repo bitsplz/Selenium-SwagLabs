@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
+import pageobjects.swaglabs.components.Waits;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,7 +12,7 @@ public class XpathTests extends BaseTest {
     WebElement element;
     @BeforeMethod
     public void beforeEach() {
-        getDriver().get("http://uitestpractice.com/Students/Form");
+        getDriver().get(properties.getProperty("xpath_test_url"));
     }
 
     @Test(description = "Use different xpath")
@@ -53,9 +54,10 @@ public class XpathTests extends BaseTest {
         assertThat(element.isSelected()).isTrue();
         //verify total count of checkboxes and radio options should be 6
         assertThat(getDriver().findElements(By.xpath("//input[@type='checkbox' or @type='radio']")).size()).isEqualTo(6);
+        softAssert.assertAll();
     }
 
-    public WebElement getByXpath(String xpath){
-        return getDriver().findElement(By.xpath(xpath));
+    public WebElement getByXpath(String xpath) {
+        return new Waits(getDriver()).untilVisible(By.xpath(xpath));
     }
 }

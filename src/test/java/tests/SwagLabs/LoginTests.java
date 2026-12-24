@@ -6,6 +6,8 @@ import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import org.testng.annotations.Test;
 
+import java.util.Arrays;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class LoginTests extends BaseTest{
@@ -13,12 +15,11 @@ public class LoginTests extends BaseTest{
 
     @DataProvider(name="loginCredentials")
     public Object[][] loginCredentials(){
-        return new Object[][] {
-                {"standard_user", "secret_sauce"},
-                {"locked_out_user", "secret_sauce"},
-                {"problem_user", "secret_sauce"},
-                {"performance_glitch_user","secret_sauce"}
-        };
+        String password = properties.getProperty("password");
+        return Arrays.stream(properties.getProperty("login.users").split(","))
+                .map(String::trim)
+                .map(username -> new Object[]{username, password})
+                .toArray(Object[][]::new);
     }
 
     @BeforeMethod
@@ -33,7 +34,7 @@ public class LoginTests extends BaseTest{
     }
     @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully pressing Enter")
     public void loginEnter(String username, String password){
-        loginPage.login(username, password,false);
+        loginPage.login(username, password,true);
         assertLoginOutcome(username);
     }
 

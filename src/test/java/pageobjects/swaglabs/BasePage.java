@@ -12,15 +12,16 @@ import java.util.List;
 
 public abstract class BasePage {
     protected final WebDriver driver;
+    protected final Waits waits;
     private final AppMenu appMenu;
     private final CartSummary cartSummary;
     private final FooterSocialLinks socialLinks;
 
     protected BasePage(WebDriver driver) {
         this.driver = driver;
-        Waits waits = new Waits(driver);
+        this.waits = new Waits(driver);
         this.appMenu = new AppMenu(driver, waits);
-        this.cartSummary = new CartSummary(driver);
+        this.cartSummary = new CartSummary(driver, waits);
         this.socialLinks = new FooterSocialLinks(driver);
     }
 

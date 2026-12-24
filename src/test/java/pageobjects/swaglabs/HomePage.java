@@ -4,6 +4,7 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import pageobjects.swaglabs.components.InventoryList;
+import org.openqa.selenium.support.ui.Select;
 
 public class HomePage extends BasePage {
     private static final By FILTER = By.cssSelector("select.product_sort_container");
@@ -14,39 +15,38 @@ public class HomePage extends BasePage {
 
     public HomePage(WebDriver driver) {
         super(driver);
-        this.inventory = new InventoryList(driver);
+        this.inventory = new InventoryList(driver, waits);
     }
 
     public void applyFilter(String value) {
-        driver.findElement(FILTER).click();
-        driver.findElement(By.cssSelector("select.product_sort_container option[value='" + value + "']")).click();
+        new Select(waits.untilVisible(FILTER)).selectByValue(value);
     }
 
     public String getAppliedFilter() {
-        return driver.findElement(APPLIED_FILTER).getText();
+        return waits.untilVisible(APPLIED_FILTER).getText();
     }
 
     public String getPageHeading() {
-        return driver.findElement(PAGE_HEADING).getText();
+        return waits.untilVisible(PAGE_HEADING).getText();
     }
 
     public void clickOnProductName(String productName) {
         inventory.openProduct(productName);
     }
 
-    public WebElement getAddToCart(int index) {
-        return inventory.getAddToCartButton(index);
+    public WebElement getAddToCart(String productName) {
+        return inventory.getAddToCartButton(productName);
     }
 
-    public void clickOnAddToCart(int index) {
-        getAddToCart(index).click();
+    public void clickOnAddToCart(String productName) {
+        getAddToCart(productName).click();
     }
 
-    public WebElement getRemoveFromCart(int index) {
-        return inventory.getRemoveFromCartButton(index);
+    public WebElement getRemoveFromCart(String productName) {
+        return inventory.getRemoveFromCartButton(productName);
     }
 
-    public void clickOnRemoveFromCart(int index) {
-        getRemoveFromCart(index).click();
+    public void clickOnRemoveFromCart(String productName) {
+        getRemoveFromCart(productName).click();
     }
 }

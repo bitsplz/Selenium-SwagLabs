@@ -36,6 +36,7 @@ properties (shown below) or the corresponding environment variables:
 | `webdriver.window.height` | `WEBDRIVER_WINDOW_HEIGHT` | `900` |
 | `webdriver.timeout.pageLoad` | `WEBDRIVER_PAGE_LOAD_TIMEOUT` | `30` seconds |
 | `webdriver.timeout.script` | `WEBDRIVER_SCRIPT_TIMEOUT` | `10` seconds |
+| `webdriver.timeout.explicitWait` | `WEBDRIVER_EXPLICIT_WAIT_TIMEOUT` | `10` seconds |
 
 For example, `mvn -Dwebdriver.browser=firefox -Dwebdriver.headless=true test`
 selects headless Firefox. `webdriver.browserVersion` is passed as the W3C
@@ -77,8 +78,9 @@ documentation.
 - **Configuration and waits:** `ConfigurationManager` loads packaged properties
   from the classpath and reports missing or unreadable resources rather than
   silently returning empty settings. Page objects no longer reload configuration.
-  `Waits` centralizes the existing explicit wait used by menu transitions; its
-  duration and behavior are unchanged.
+  `TimeoutConfiguration` now provides validated, configurable explicit, page-load,
+  and script timeouts; page waits use meaningful conditions rather than a fixed
+  60-second timeout.
 - **Workflows and test data:** `SwagLabsWorkflows` contains the repeated
   standard-user login setup shared by homepage and product tests.
   Assertions remain in test classes. The login `DataProvider` stays local to
@@ -90,6 +92,47 @@ documentation.
   Existing TestNG/Allure reporting remains in place. Standard argument and state
   exceptions provide actionable configuration errors; custom exception types
   would not add useful recovery or classification here.
+
+### Test reliability decisions
+
+- **Synchronization:** `TimeoutConfiguration` is the single source for page-load,
+  script, and explicit-wait timeouts. `Waits` uses Selenium `WebDriverWait`
+  (`FluentWait`-based) with locator-based visibility/clickability and window-count
+  conditions, and adds the awaited condition to timeout messages. Locator-based
+  polling re-finds dynamic elements instead of retaining stale `WebElement`s.
+  No implicit waits, fixed sleeps, JavaScript clicks, or retry analyzers are used;
+  no existing transient failure justified a retry policy.
+- **Test correctness and isolation:** the Enter-key login case now sends Enter
+  instead of clicking, so its existing assertions exercise the named path.
+  The social-window test waits for all three new windows and now fails on an
+  unexpected destination instead of silently passing. The XPath demonstration
+  test now calls `assertAll()` so its existing soft assertions affect the result.
+  Per-method browser sessions remain isolated; the TestNG suite stays serial.
+- **Locators and test data:** inventory actions now locate cards by product name
+  rather than fragile list positions. Login users, cart products, and the XPath
+  demonstration URL live in the existing properties fixture instead of test
+  methods. Application IDs and existing class selectors remain where the
+  repository provides no verified test-specific attributes; no `data-test`
+  attributes were assumed. The XPath exercise intentionally retains relative
+  XPath examples, and no absolute XPath was found.
+- **Scope of repeated runs:** the smoke target is limited to the local driver
+  lifecycle/configuration and makes no application or third-party-site state
+  changes. Ran the following command three serial times on 2026-12-24:
+
+  ```text
+  mvn -Dtest=utils.ConfigurationManagerTest,utils.TimeoutConfigurationTest,utils.DriverFactorySmokeTest -Dwebdriver.headless=true test
+  ```
+
+  | Run | Tests | Result |
+  | --- | ---: | --- |
+  | 1 | 7 | Passed; 0 failures, 0 errors, 0 skipped |
+  | 2 | 7 | Passed; 0 failures, 0 errors, 0 skipped |
+  | 3 | 7 | Passed; 0 failures, 0 errors, 0 skipped |
+
+  These runs verify configuration, browser options, and Chrome session creation,
+  sizing, and teardown. They do not exercise public-app workflows, Grid,
+  Firefox/Edge, or the external social-window flow; those integrations remain
+  unverified because the app suite uses public sites and can mutate remote state.
 
 ## Technologies:
 - Selenium WebDriver

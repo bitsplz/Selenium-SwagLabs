@@ -16,17 +16,17 @@ public class LoginPage extends BasePage {
     }
 
     public void login(String username, String password, boolean enterKey) {
-        driver.findElement(USERNAME).sendKeys(username);
-        driver.findElement(PASSWORD).sendKeys(password);
+        waits.untilVisible(USERNAME).sendKeys(username);
+        waits.untilVisible(PASSWORD).sendKeys(password);
         if (enterKey) {
-            driver.findElement(LOGIN_BUTTON).sendKeys(Keys.ENTER);
+            waits.untilClickable(LOGIN_BUTTON).sendKeys(Keys.ENTER);
         } else {
-            driver.findElement(LOGIN_BUTTON).click();
+            waits.untilClickable(LOGIN_BUTTON).click();
         }
     }
 
     public WebElement getErrorMessage() {
-        return driver.findElement(ERROR_MESSAGE);
+        return waits.untilVisible(ERROR_MESSAGE);
     }
 
     public String getErrorMessageText() {

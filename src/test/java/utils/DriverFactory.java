@@ -13,7 +13,6 @@ import org.openqa.selenium.remote.RemoteWebDriver;
 
 import java.net.URI;
 import java.net.URL;
-import java.time.Duration;
 import java.util.Locale;
 
 public final class DriverFactory {
@@ -32,15 +31,14 @@ public final class DriverFactory {
         String browserVersion = configuration("webdriver.browserVersion", "WEBDRIVER_BROWSER_VERSION", "");
         int windowWidth = positiveInteger("webdriver.window.width", "WEBDRIVER_WINDOW_WIDTH", 1440);
         int windowHeight = positiveInteger("webdriver.window.height", "WEBDRIVER_WINDOW_HEIGHT", 900);
-        Duration pageLoadTimeout = nonNegativeDuration("webdriver.timeout.pageLoad", "WEBDRIVER_PAGE_LOAD_TIMEOUT", 30);
-        Duration scriptTimeout = nonNegativeDuration("webdriver.timeout.script", "WEBDRIVER_SCRIPT_TIMEOUT", 10);
+        TimeoutConfiguration timeouts = TimeoutConfiguration.load();
         String gridUrl = configuration("webdriver.grid.url", "WEBDRIVER_GRID_URL", "");
         Capabilities options = createOptions(browser, headless, browserVersion);
 
         WebDriver driver = createSession(browser, options, gridUrl);
         try {
-            driver.manage().timeouts().pageLoadTimeout(pageLoadTimeout);
-            driver.manage().timeouts().scriptTimeout(scriptTimeout);
+            driver.manage().timeouts().pageLoadTimeout(timeouts.pageLoad());
+            driver.manage().timeouts().scriptTimeout(timeouts.script());
             driver.manage().window().setSize(new org.openqa.selenium.Dimension(windowWidth, windowHeight));
             DRIVER.set(driver);
             return driver;
@@ -150,19 +148,6 @@ public final class DriverFactory {
             return Boolean.parseBoolean(value);
         }
         throw new IllegalArgumentException(property + " must be true or false");
-    }
-
-    private static Duration nonNegativeDuration(String property, String environmentVariable, long defaultValue) {
-        String value = configuration(property, environmentVariable, Long.toString(defaultValue));
-        try {
-            long seconds = Long.parseLong(value);
-            if (seconds >= 0) {
-                return Duration.ofSeconds(seconds);
-            }
-        } catch (NumberFormatException ignored) {
-            // Report the invalid configuration below with its setting name.
-        }
-        throw new IllegalArgumentException(property + " must be a non-negative number of seconds");
     }
 
     enum Browser {

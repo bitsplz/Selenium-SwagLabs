@@ -6,6 +6,7 @@ import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
 import pageobjects.swaglabs.components.SocialNetwork;
+import pageobjects.swaglabs.components.Waits;
 import java.util.Iterator;
 import java.util.Set;
 
@@ -49,11 +50,13 @@ public class CommonTests extends BaseTest{
     public void windowHandle(){
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(getDriver());
+        Set<String> expectedTitles = Set.of("twitter.com", "www.facebook.com", "www.linkedin.com");
+        Waits waits = new Waits(getDriver());
         // Open 3 child windows
         homePage.goToSocialMedia(SocialNetwork.FACEBOOK);
         homePage.goToSocialMedia(SocialNetwork.TWITTER);
         homePage.goToSocialMedia(SocialNetwork.LINKEDIN);
-        //Iterate through the child windows to assert page title
+        waits.untilWindowCount(4);
         String mainWindow = getDriver().getWindowHandle();
         Set<String> allWindows = getDriver().getWindowHandles();
         Iterator<String> i1 = allWindows.iterator();
@@ -62,14 +65,8 @@ public class CommonTests extends BaseTest{
             String childPageTitle;
             if (!mainWindow.equalsIgnoreCase(ChildWindow)) {
                 getDriver().switchTo().window(ChildWindow);
-                childPageTitle = getDriver().getTitle();
-                if(childPageTitle.equalsIgnoreCase("twitter.com")){
-                    assertThat(true).isTrue();
-                } else if (childPageTitle.equalsIgnoreCase("www.facebook.com")) {
-                    assertThat(true).isTrue();
-                } else if (childPageTitle.equalsIgnoreCase("www.linkedin.com")) {
-                    assertThat(true).isTrue();
-                }
+                childPageTitle = waits.untilTitleIn(expectedTitles);
+                assertThat(expectedTitles).contains(childPageTitle);
                 getDriver().close();
             }
         }

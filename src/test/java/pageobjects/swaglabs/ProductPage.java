@@ -14,19 +14,19 @@ public class ProductPage extends BasePage {
         super(driver);
     }
     public String getProductName() {
-        return driver.findElement(PRODUCT_NAME).getText();
+        return waits.untilVisible(PRODUCT_NAME).getText();
     }
 
     public WebElement getAddToCartButton() {
-        return driver.findElement(ADD_TO_CART_BUTTON);
+        return waits.untilClickable(ADD_TO_CART_BUTTON);
     }
 
     public WebElement getRemoveFromCartButton() {
-        return driver.findElement(REMOVE_FROM_CART_BUTTON);
+        return waits.untilClickable(REMOVE_FROM_CART_BUTTON);
     }
 
     public String getProductPrice() {
-        String price = driver.findElement(PRODUCT_PRICE).getText();
+        String price = waits.untilVisible(PRODUCT_PRICE).getText();
         return price.substring(1);
     }
 }

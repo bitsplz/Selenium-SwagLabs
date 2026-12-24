@@ -6,29 +6,33 @@ import org.openqa.selenium.WebElement;
 
 public final class InventoryList {
     private final WebDriver driver;
+    private final Waits waits;
 
-    public InventoryList(WebDriver driver) {
+    public InventoryList(WebDriver driver, Waits waits) {
         this.driver = driver;
+        this.waits = waits;
     }
 
     public void openProduct(String productName) {
         String text = xpathLiteral(productName);
-        driver.findElement(By.xpath(
+        waits.untilClickable(By.xpath(
                 "//div[@class='inventory_item_label']/a/div[normalize-space(.)=" + text + "]")).click();
     }
 
-    public WebElement getAddToCartButton(int itemPosition) {
-        return driver.findElement(By.xpath(
-                "//div[@class='inventory_list']/div[" + itemPosition
-                        + "]/div[@class='inventory_item_description']/div[@class='pricebar']"
-                        + "/button[@class='btn btn_primary btn_small btn_inventory']"));
+    public WebElement getAddToCartButton(String productName) {
+        return waits.untilVisible(productButton(productName, "btn_primary"));
     }
 
-    public WebElement getRemoveFromCartButton(int itemPosition) {
-        return driver.findElement(By.xpath(
-                "//div[@class='inventory_list']/div[" + itemPosition
-                        + "]/div[@class='inventory_item_description']/div[@class='pricebar']"
-                        + "/button[@class='btn btn_secondary btn_small btn_inventory']"));
+    public WebElement getRemoveFromCartButton(String productName) {
+        return waits.untilVisible(productButton(productName, "btn_secondary"));
+    }
+
+    private static By productButton(String productName, String buttonClass) {
+        String text = xpathLiteral(productName);
+        return By.xpath("//div[@class='inventory_list']/div[contains(@class,'inventory_item')]"
+                + "[.//div[contains(@class,'inventory_item_name') and normalize-space(.)=" + text + "]]"
+                + "//button[contains(concat(' ', normalize-space(@class), ' '), ' "
+                + buttonClass + " ')]");
     }
 
     private static String xpathLiteral(String value) {

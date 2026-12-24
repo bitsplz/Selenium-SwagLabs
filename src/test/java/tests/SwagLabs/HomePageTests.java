@@ -27,20 +27,24 @@ public class HomePageTests extends BaseTest{
     }
     @Test(description = "Verify product should be added to cart successfully")
     public void addToCart(){
-        assertThat(homePage.getAddToCart(3).isDisplayed()).isTrue();
-        homePage.clickOnAddToCart(3);
-        assertThat(homePage.getRemoveFromCart(3).isDisplayed()).isTrue();
+        String firstProduct = properties.getProperty("cart.first_product");
+        String secondProduct = properties.getProperty("cart.second_product");
+        assertThat(homePage.getAddToCart(firstProduct).isDisplayed()).isTrue();
+        homePage.clickOnAddToCart(firstProduct);
+        assertThat(homePage.getRemoveFromCart(firstProduct).isDisplayed()).isTrue();
         assertThat(homePage.getCartCount()).isEqualTo(1);
-        homePage.clickOnAddToCart(4);
+        homePage.clickOnAddToCart(secondProduct);
         assertThat(homePage.getCartCount()).isEqualTo(2);
         homePage.resetAppState();
     }
     @Test(description = "Verify product should be removed from cart successfully")
     public void removeFromCart(){
-        homePage.clickOnAddToCart(3);
-        homePage.clickOnAddToCart(2);
+        String firstProduct = properties.getProperty("cart.first_product");
+        String secondProduct = properties.getProperty("cart.second_product");
+        homePage.clickOnAddToCart(firstProduct);
+        homePage.clickOnAddToCart(secondProduct);
         assertThat(homePage.getCartCount()).isEqualTo(2);
-        homePage.clickOnRemoveFromCart(2);
+        homePage.clickOnRemoveFromCart(secondProduct);
         assertThat(homePage.getCartCount()).isEqualTo(1);
         homePage.resetAppState();
     }

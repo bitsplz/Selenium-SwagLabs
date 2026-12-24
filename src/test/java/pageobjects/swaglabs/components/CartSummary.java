@@ -10,13 +10,15 @@ public final class CartSummary {
     private static final By ITEM_COUNT = By.cssSelector("#shopping_cart_container a span");
 
     private final WebDriver driver;
+    private final Waits waits;
 
-    public CartSummary(WebDriver driver) {
+    public CartSummary(WebDriver driver, Waits waits) {
         this.driver = driver;
+        this.waits = waits;
     }
 
     public int getItemCount() {
-        return Integer.parseInt(driver.findElement(ITEM_COUNT).getText());
+        return Integer.parseInt(waits.untilVisible(ITEM_COUNT).getText());
     }
 
     public List<WebElement> getCountIndicators() {

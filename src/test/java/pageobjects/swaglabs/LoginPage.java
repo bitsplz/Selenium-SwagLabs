@@ -5,29 +5,31 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-public class LoginPage extends BaseClass{
-    By username = By.id("user-name");
-    By password = By.name("password");
-    By loginButton = By.className("submit-button");
+public class LoginPage extends BasePage {
+    private static final By USERNAME = By.id("user-name");
+    private static final By PASSWORD = By.name("password");
+    private static final By LOGIN_BUTTON = By.className("submit-button");
+    private static final By ERROR_MESSAGE = By.tagName("h3");
 
-    public LoginPage(WebDriver driver){
+    public LoginPage(WebDriver driver) {
         super(driver);
     }
-    //login by clicking button or enter key
-    public void login(String email, String password, Boolean enterKey){
-        driver.findElement(this.username).sendKeys(email);
-        driver.findElement(this.password).sendKeys(password);
-        if(enterKey){
-            driver.findElement(loginButton).sendKeys(Keys.ENTER);
-        }
-        else {
-            driver.findElement(loginButton).click();
+
+    public void login(String username, String password, boolean enterKey) {
+        driver.findElement(USERNAME).sendKeys(username);
+        driver.findElement(PASSWORD).sendKeys(password);
+        if (enterKey) {
+            driver.findElement(LOGIN_BUTTON).sendKeys(Keys.ENTER);
+        } else {
+            driver.findElement(LOGIN_BUTTON).click();
         }
     }
-    public WebElement getErrorMessage(){
-        return driver.findElement(By.tagName("h3"));
+
+    public WebElement getErrorMessage() {
+        return driver.findElement(ERROR_MESSAGE);
     }
-    public String getErrorMessageText(){
-        return this.getErrorMessage().getText();
+
+    public String getErrorMessageText() {
+        return getErrorMessage().getText();
     }
 }

@@ -67,6 +67,30 @@ not claimed until verified against a browser matrix. See the [Selenium BiDi](htt
 and [locator strategies](https://www.selenium.dev/documentation/webdriver/elements/locators/)
 documentation.
 
+### Framework architecture decisions
+
+- **Pages and components:** `BasePage` now provides only WebDriver context and
+  common page metadata. Navigation, cart, footer links, and inventory-list
+  interactions live in small composed components, so page objects no longer
+  inherit unrelated locators and actions. Component locators are kept beside the
+  behavior that uses them instead of being split across XPath-fragment properties.
+- **Configuration and waits:** `ConfigurationManager` loads packaged properties
+  from the classpath and reports missing or unreadable resources rather than
+  silently returning empty settings. Page objects no longer reload configuration.
+  `Waits` centralizes the existing explicit wait used by menu transitions; its
+  duration and behavior are unchanged.
+- **Workflows and test data:** `SwagLabsWorkflows` contains the repeated
+  standard-user login setup shared by homepage and product tests.
+  Assertions remain in test classes. The login `DataProvider` stays local to
+  `LoginTests` because no other tests consume that dataset.
+- **Driver and diagnostics:** `DriverFactory` already owns browser creation,
+  configuration, and thread-local lifecycle, so it remains the single driver
+  entry point. The current suite has no screenshot retention or failure
+  attachment policy; no listener or screenshot framework was added without one.
+  Existing TestNG/Allure reporting remains in place. Standard argument and state
+  exceptions provide actionable configuration errors; custom exception types
+  would not add useful recovery or classification here.
+
 ## Technologies:
 - Selenium WebDriver
 - Java

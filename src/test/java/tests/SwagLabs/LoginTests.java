@@ -29,25 +29,21 @@ public class LoginTests extends BaseTest{
     @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully Clicking button")
     public void login(String username, String password){
         loginPage.login(username, password,false);
-        if(username.equalsIgnoreCase("locked_out_user")){
-            assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
-        }
-        else {
-            HomePage homePage = new HomePage(getDriver());
-            String login_text = homePage.getPageHeading();
-            assertThat(login_text).isEqualTo("Products");
-        }
+        assertLoginOutcome(username);
     }
     @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully pressing Enter")
     public void loginEnter(String username, String password){
         loginPage.login(username, password,false);
+        assertLoginOutcome(username);
+    }
+
+    private void assertLoginOutcome(String username) {
         if(username.equalsIgnoreCase("locked_out_user")){
             assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
         else {
             HomePage homePage = new HomePage(getDriver());
-            String login_text = homePage.getPageHeading();
-            assertThat(login_text).isEqualTo("Products");
+            assertThat(homePage.getPageHeading()).isEqualTo("Products");
         }
     }
     @Test(description = "Verify user should Log out Successfully", priority = 5)

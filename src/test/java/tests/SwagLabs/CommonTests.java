@@ -5,6 +5,7 @@ import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
+import pageobjects.swaglabs.components.SocialNetwork;
 import java.util.Iterator;
 import java.util.Set;
 
@@ -49,9 +50,9 @@ public class CommonTests extends BaseTest{
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(getDriver());
         // Open 3 child windows
-        homePage.goToSocialMedia("facebook");
-        homePage.goToSocialMedia("twitter");
-        homePage.goToSocialMedia("linkedin");
+        homePage.goToSocialMedia(SocialNetwork.FACEBOOK);
+        homePage.goToSocialMedia(SocialNetwork.TWITTER);
+        homePage.goToSocialMedia(SocialNetwork.LINKEDIN);
         //Iterate through the child windows to assert page title
         String mainWindow = getDriver().getWindowHandle();
         Set<String> allWindows = getDriver().getWindowHandles();

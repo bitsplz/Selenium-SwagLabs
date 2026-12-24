@@ -3,21 +3,16 @@ package tests.SwagLabs;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
-import pageobjects.swaglabs.LoginPage;
 import pageobjects.swaglabs.ProductPage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class HomePageTests extends BaseTest{
     HomePage homePage;
-    LoginPage loginPage;
 
     @BeforeMethod
     public void beforeEach(){
-        getDriver().get(properties.getProperty("URL"));
-        loginPage = new LoginPage(getDriver());
-        loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
-        homePage = new HomePage(getDriver());
+        homePage = workflows().loginAsStandardUser();
     }
     @Test(description = "Verify Filter should be applied successfully")
     public void applyFilter(){

@@ -3,45 +3,50 @@ package pageobjects.swaglabs;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import pageobjects.swaglabs.components.InventoryList;
 
-public class HomePage extends BaseClass {
-    By filter = By.xpath("//select[@class='product_sort_container']");
-    By pageHeading = By.xpath("//span[contains(text(),'Products')]");
+public class HomePage extends BasePage {
+    private static final By FILTER = By.cssSelector("select.product_sort_container");
+    private static final By APPLIED_FILTER = By.cssSelector(".right_component > span > span");
+    private static final By PAGE_HEADING = By.xpath("//span[contains(text(),'Products')]");
+
+    private final InventoryList inventory;
 
     public HomePage(WebDriver driver) {
         super(driver);
+        this.inventory = new InventoryList(driver);
     }
-    //apply filter
+
     public void applyFilter(String value) {
-        driver.findElement(filter).click();
-        driver.findElement(By.xpath("//select[@class='product_sort_container']/option[@value='" + value + "']")).click();
+        driver.findElement(FILTER).click();
+        driver.findElement(By.cssSelector("select.product_sort_container option[value='" + value + "']")).click();
     }
-    //get the filter value
+
     public String getAppliedFilter() {
-        return driver.findElement(By.xpath("//div[@class='right_component']/span/span")).getText();
+        return driver.findElement(APPLIED_FILTER).getText();
     }
 
     public String getPageHeading() {
-        return driver.findElement(pageHeading).getText();
+        return driver.findElement(PAGE_HEADING).getText();
     }
-    //go to a product detail page
-    public void clickOnProductName(String productName){
-        driver.findElement(By.xpath(XPATH.getProperty("PRODUCT_NAME_START")+productName+XPATH.getProperty("XPATH_END"))).click();
+
+    public void clickOnProductName(String productName) {
+        inventory.openProduct(productName);
     }
-    //add to cart locator using index
-    public WebElement getAddToCart(int index){
-        return driver.findElement(By.xpath(XPATH.getProperty("ADD_TO_CART_START")+index+XPATH.getProperty("ADD_TO_CART_END")));
+
+    public WebElement getAddToCart(int index) {
+        return inventory.getAddToCartButton(index);
     }
-    //add a product to cart
-    public void clickOnAddToCart(int index){
-        this.getAddToCart(index).click();
+
+    public void clickOnAddToCart(int index) {
+        getAddToCart(index).click();
     }
-    //remove from cart locator using index
-    public WebElement getRemoveFromCart(int index){
-        return driver.findElement(By.xpath(XPATH.getProperty("REMOVE_FROM_CART_START")+index+XPATH.getProperty("REMOVE_FROM_CART_END")));
+
+    public WebElement getRemoveFromCart(int index) {
+        return inventory.getRemoveFromCartButton(index);
     }
-    //remove a product from cart
-    public void clickOnRemoveFromCart(int index){
-        this.getRemoveFromCart(index).click();
+
+    public void clickOnRemoveFromCart(int index) {
+        getRemoveFromCart(index).click();
     }
 }

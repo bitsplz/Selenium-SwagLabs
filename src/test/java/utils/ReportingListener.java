@@ -130,6 +130,8 @@ public final class ReportingListener implements ITestListener, IInvokedMethodLis
             environment.setProperty("Test runner", "TestNG");
             environment.setProperty("Java version", System.getProperty("java.version", "unknown"));
             environment.setProperty("Operating system", System.getProperty("os.name", "unknown"));
+            environment.setProperty("Application environment",
+                    EnvironmentConfiguration.load().getProperty("app.environment"));
             environment.setProperty("Test suite", PrivacySanitizer.sanitize(suite.getName()));
             environment.setProperty("Parallel mode", suite.getXmlSuite().getParallel().name());
             environment.setProperty("Automatic retries", "disabled");

@@ -6,6 +6,7 @@ import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.testng.asserts.SoftAssert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
@@ -19,14 +20,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("Locator examples")
 @Severity(SeverityLevel.MINOR)
 public class XpathTests extends BaseTest {
-    WebElement element;
     @BeforeMethod
     public void beforeEach() {
         getDriver().get(properties.getProperty("xpath_test_url"));
     }
 
-    @Test(description = "Use different xpath")
+    @Test(groups = "regression", description = "Use different xpath")
     public void useDifXpath() {
+        SoftAssert softAssert = new SoftAssert();
+        WebElement element;
         /** Use of Text() **/
         //verify form heading
         element = getByXpath("//h1[contains(text(),\"User's Application Form\")]");

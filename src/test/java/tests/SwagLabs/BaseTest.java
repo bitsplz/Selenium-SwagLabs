@@ -3,21 +3,26 @@ package tests.SwagLabs;
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
-import org.testng.asserts.SoftAssert;
-import utils.ConfigurationManager;
+import org.testng.annotations.Test;
 import utils.DriverFactory;
+import utils.EnvironmentConfiguration;
 import utils.ReportingListener;
 import workflows.SwagLabsWorkflows;
 
+import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Properties;
 
 public class BaseTest {
-    protected final Properties properties = ConfigurationManager.loadProperties("SwagLabs");
-    protected SoftAssert softAssert;
+    protected final Properties properties = EnvironmentConfiguration.load();
 
     @BeforeMethod(alwaysRun = true)
-    public void setupBeforeTest() {
-        this.softAssert = new SoftAssert();
+    public void setupBeforeTest(Method testMethod) {
+        Test test = testMethod.getAnnotation(Test.class);
+        if (test != null && Arrays.asList(test.groups()).contains("authenticated")) {
+            EnvironmentConfiguration.requireSecret(
+                    properties, "password", "SWAGLABS_PASSWORD", "swaglabs.password");
+        }
         ReportingListener.recordBrowserContext(DriverFactory.startDriver());
     }
 

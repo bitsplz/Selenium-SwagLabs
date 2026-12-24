@@ -4,7 +4,6 @@ import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
@@ -18,22 +17,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("Product details")
 @Severity(SeverityLevel.CRITICAL)
 public class ProductPageTests extends BaseTest{
-    HomePage homePage;
-    ProductPage productPage;
-    @BeforeMethod
-    public void beforeEach(){
-        homePage = workflows().loginAsStandardUser();
+    private ProductPage openProductPage(HomePage homePage) {
         homePage.clickOnProductName(properties.getProperty("product_name"));
-        productPage = new ProductPage(getDriver());
+        return new ProductPage(getDriver());
     }
-    @Test(description = "Verify add to cart should work on product page successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify add to cart should work on product page successfully")
     public void addToCartProductPage() {
+        HomePage homePage = workflows().loginAsStandardUser();
+        ProductPage productPage = openProductPage(homePage);
         productPage.getAddToCartButton().click();
         assertThat(homePage.getCartCount()).isEqualTo(1);
         productPage.resetAppState();
     }
-    @Test(description = "Verify remove from cart should work on product page successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify remove from cart should work on product page successfully")
     public void removeFromCartProductPage() {
+        HomePage homePage = workflows().loginAsStandardUser();
+        ProductPage productPage = openProductPage(homePage);
         productPage.getAddToCartButton().click();
         assertThat(homePage.getCartCount()).isEqualTo(1);
         productPage.getRemoveFromCartButton().click();

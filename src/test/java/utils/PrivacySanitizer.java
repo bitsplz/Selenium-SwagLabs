@@ -58,7 +58,7 @@ public final class PrivacySanitizer {
     }
 
     private static List<String> loadSensitiveValues() {
-        Properties properties = ConfigurationManager.loadProperties("SwagLabs");
+        Properties properties = EnvironmentConfiguration.loadSensitiveProperties();
         List<String> values = new ArrayList<>();
         for (String name : properties.stringPropertyNames()) {
             String normalized = name.toLowerCase(Locale.ROOT);

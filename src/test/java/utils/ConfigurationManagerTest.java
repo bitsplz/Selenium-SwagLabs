@@ -6,13 +6,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 public class ConfigurationManagerTest {
-    @Test
+    @Test(groups = "smoke")
     public void loadsPropertiesFromTheClasspath() {
-        assertThat(ConfigurationManager.loadProperties("SwagLabs").getProperty("URL"))
-                .isEqualTo("https://www.saucedemo.com/");
+        assertThat(ConfigurationManager.loadProperties("SwagLabs").getProperty("page_title"))
+                .isEqualTo("Swag Labs");
     }
 
-    @Test
+    @Test(groups = "smoke")
     public void reportsMissingConfigurationResources() {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> ConfigurationManager.loadProperties("missing-configuration"));

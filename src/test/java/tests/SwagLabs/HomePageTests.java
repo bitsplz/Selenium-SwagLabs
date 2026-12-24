@@ -4,7 +4,6 @@ import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
@@ -18,25 +17,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("Inventory")
 @Severity(SeverityLevel.CRITICAL)
 public class HomePageTests extends BaseTest{
-    HomePage homePage;
-
-    @BeforeMethod
-    public void beforeEach(){
-        homePage = workflows().loginAsStandardUser();
-    }
-    @Test(description = "Verify Filter should be applied successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify Filter should be applied successfully")
     public void applyFilter(){
+        HomePage homePage = workflows().loginAsStandardUser();
         homePage.applyFilter(properties.getProperty("sort_filter"));
         assertThat(homePage.getAppliedFilter()).isEqualTo(properties.getProperty("sort_filter_text"));
     }
-    @Test(description = "Verify product page should be opened successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify product page should be opened successfully")
     public void goToProductPage(){
+        HomePage homePage = workflows().loginAsStandardUser();
         homePage.clickOnProductName(properties.getProperty("product_name"));
         ProductPage productPage = new ProductPage(getDriver());
         assertThat(productPage.getProductName()).isEqualTo(properties.getProperty("product_name"));
     }
-    @Test(description = "Verify product should be added to cart successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify product should be added to cart successfully")
     public void addToCart(){
+        HomePage homePage = workflows().loginAsStandardUser();
         String firstProduct = properties.getProperty("cart.first_product");
         String secondProduct = properties.getProperty("cart.second_product");
         assertThat(homePage.getAddToCart(firstProduct).isDisplayed()).isTrue();
@@ -47,8 +46,10 @@ public class HomePageTests extends BaseTest{
         assertThat(homePage.getCartCount()).isEqualTo(2);
         homePage.resetAppState();
     }
-    @Test(description = "Verify product should be removed from cart successfully")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify product should be removed from cart successfully")
     public void removeFromCart(){
+        HomePage homePage = workflows().loginAsStandardUser();
         String firstProduct = properties.getProperty("cart.first_product");
         String secondProduct = properties.getProperty("cart.second_product");
         homePage.clickOnAddToCart(firstProduct);

@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 public class TimeoutConfigurationTest {
-    @Test
+    @Test(groups = "smoke")
     public void providesCentralizedTimeoutDefaults() {
         assertThat(TimeoutConfiguration.load())
                 .isEqualTo(new TimeoutConfiguration(
@@ -17,7 +17,7 @@ public class TimeoutConfigurationTest {
                         Duration.ofSeconds(10)));
     }
 
-    @Test
+    @Test(groups = "smoke")
     public void acceptsAnExplicitWaitOverride() {
         String property = "webdriver.timeout.explicitWait";
         String previousValue = System.getProperty(property);
@@ -30,7 +30,7 @@ public class TimeoutConfigurationTest {
         }
     }
 
-    @Test
+    @Test(groups = "smoke")
     public void rejectsAZeroExplicitWait() {
         String property = "webdriver.timeout.explicitWait";
         String previousValue = System.getProperty(property);

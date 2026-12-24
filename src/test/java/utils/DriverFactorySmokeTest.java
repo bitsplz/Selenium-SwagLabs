@@ -10,7 +10,7 @@ import org.testng.annotations.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 public class DriverFactorySmokeTest {
-    @Test
+    @Test(groups = "smoke")
     public void buildsW3CBrowserOptionsForEachSupportedBrowser() {
         for (DriverFactory.Browser browser : DriverFactory.Browser.values()) {
             Capabilities options = DriverFactory.createOptions(browser, true, "stable");
@@ -20,7 +20,7 @@ public class DriverFactorySmokeTest {
         }
     }
 
-    @Test
+    @Test(groups = "smoke")
     public void startsAndQuitsAnIsolatedBrowserSession() {
         WebDriver driver = DriverFactory.startDriver();
         try {

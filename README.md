@@ -43,15 +43,98 @@ selects headless Firefox. `webdriver.browserVersion` is passed as the W3C
 `browserVersion` capability, allowing Selenium Manager to select a local browser
 version where supported and Grid to select a matching remote node.
 
-The test runner remains serial. The factory stores sessions per thread and accepts
-W3C browser options for local or `RemoteWebDriver` sessions, but method-level
-parallelism is intentionally not enabled while existing test classes keep mutable
-page-object fields.
+The regression UI tests run serially against the shared public demo site. The
+factory stores sessions per thread and accepts W3C browser options for local or
+`RemoteWebDriver` sessions; an isolated parallel smoke test verifies independent
+sessions without visiting or changing an application site.
 
 The dedicated safe driver lifecycle check can be run with
 `mvn -Dtest=utils.DriverFactorySmokeTest test`. It starts a browser without
 navigating to a public site and verifies session capabilities, window sizing, and
 thread-local cleanup.
+
+### Environment, secrets, and test data
+
+Select an environment with `-Dapp.environment=qa|sit|uat|staging` or `APP_ENV`;
+the default is `qa`. The QA profile uses the existing Swag Labs demo URL. No SIT,
+UAT, or staging endpoints were supplied, so those profiles intentionally have no
+default URL and require an explicit override before a browser can start. Production
+profiles and production-like hosts are rejected.
+
+Base URL precedence is `-Dapp.baseUrl`, `APP_BASE_URL_<ENV>`, `APP_BASE_URL`, then
+the selected profile's default. Environment-specific suffixes are `QA`, `SIT`,
+`UAT`, and `STAGING`. The app URL must be HTTPS, must identify the selected
+non-production environment (except the known QA demo and localhost), and must
+not include URL credentials, a query, or a fragment. The auxiliary XPath demo
+URL can be overridden with `-Dapp.xpathTestUrl` or `APP_XPATH_TEST_URL`.
+
+The demo password is never stored in the repository. Supply it using
+`SWAGLABS_PASSWORD` or `-Dswaglabs.password`; authenticated tests fail before
+driver startup if it is missing. `SWAGLABS_USERNAME` or `-Dswaglabs.username`
+can override the non-secret sample account name. Non-secret test fixtures are
+externalized to `src/main/resources/SwagLabs.properties` and
+`src/test/resources/testdata/SwagLabs.properties`; no test creates persistent
+application data, and each test method gets a fresh browser session.
+
+Run configuration and driver checks without visiting application sites:
+
+```powershell
+mvn '-Dtest=utils.ConfigurationManagerTest,utils.TimeoutConfigurationTest,utils.DriverFactorySmokeTest,utils.PrivacySanitizerTest,utils.EnvironmentConfigurationTest' '-Dgroups=smoke' '-Dwebdriver.headless=true' test
+mvn '-Dtest=utils.DriverFactorySmokeTest' '-Dwebdriver.headless=true' test
+```
+
+Run the isolated, multi-thread driver check (2 threads by default; configurable
+from 2 through 4 with `-Dtest.threadCount=N` or `TEST_THREAD_COUNT=N`):
+
+```powershell
+mvn '-Dtest=utils.DriverFactoryParallelSmokeTest' '-Dtest.threadCount=2' '-Dwebdriver.headless=true' test
+```
+
+Choose a browser with `-Dwebdriver.browser=chrome|firefox|edge`; for example:
+
+```powershell
+mvn '-Dtest=utils.DriverFactorySmokeTest' '-Dwebdriver.browser=firefox' '-Dwebdriver.headless=true' test
+```
+
+The application regression suite is not run in parallel. Parallelizing live-site
+workflows remains disabled because there is no isolated SIT/UAT/staging endpoint
+or evidence that the shared public demo and third-party test page are safe for
+concurrent mutation. A full `mvn clean test` includes those live-site regression
+flows. Run them with `-Dgroups=regression`; the QA demo is the only supplied
+application endpoint; use it only with an authorized test secret:
+
+```powershell
+$env:APP_ENV = 'qa'
+$env:SWAGLABS_PASSWORD = '<secret from your approved secret store>'
+mvn '-Dgroups=regression' '-Dwebdriver.browser=chrome' '-Dwebdriver.headless=true' test
+```
+
+For SIT, UAT, and staging, supply the real environment URL provided by your
+organization; the examples below intentionally use placeholders rather than
+inventing endpoints. The host must identify the selected environment.
+
+```powershell
+# SIT
+$env:APP_ENV = 'sit'
+$env:APP_BASE_URL_SIT = 'https://sit.<your-domain>/'
+$env:SWAGLABS_PASSWORD = '<secret from your approved secret store>'
+mvn '-Dgroups=regression' '-Dwebdriver.browser=chrome' '-Dwebdriver.headless=true' test
+
+# UAT
+$env:APP_ENV = 'uat'
+$env:APP_BASE_URL_UAT = 'https://uat.<your-domain>/'
+$env:SWAGLABS_PASSWORD = '<secret from your approved secret store>'
+mvn '-Dgroups=regression' '-Dwebdriver.browser=chrome' '-Dwebdriver.headless=true' test
+
+# Staging
+$env:APP_ENV = 'staging'
+$env:APP_BASE_URL_STAGING = 'https://staging.<your-domain>/'
+$env:SWAGLABS_PASSWORD = '<secret from your approved secret store>'
+mvn '-Dgroups=regression' '-Dwebdriver.browser=chrome' '-Dwebdriver.headless=true' test
+```
+
+Use Maven's `-Dtest=ClassName#methodName` to select an individual test or method.
+Maven is the repository's supported build runner; no Gradle build is maintained.
 
 ### Advanced Selenium capabilities
 
@@ -84,7 +167,9 @@ documentation.
 - **Workflows and test data:** `SwagLabsWorkflows` contains the repeated
   standard-user login setup shared by homepage and product tests.
   Assertions remain in test classes. The login `DataProvider` stays local to
-  `LoginTests` because no other tests consume that dataset.
+  `LoginTests` because no other tests consume that dataset. Environment profiles
+  and non-secret datasets are externalized; the required password comes only from
+  a system property or environment variable.
 - **Driver and diagnostics:** `DriverFactory` already owns browser creation,
   configuration, and thread-local lifecycle, so it remains the single driver
   entry point. TestNG's existing Allure adapter supplies test status, duration,
@@ -113,14 +198,18 @@ documentation.
   The social-window test waits for all three new windows and now fails on an
   unexpected destination instead of silently passing. The XPath demonstration
   test now calls `assertAll()` so its existing soft assertions affect the result.
-  Per-method browser sessions remain isolated; the TestNG suite stays serial.
+  Per-method browser sessions remain isolated; app regression remains serial
+  because the only configured app endpoint is a shared public demo site.
 - **Locators and test data:** inventory actions now locate cards by product name
   rather than fragile list positions. Login users, cart products, and the XPath
-  demonstration URL live in the existing properties fixture instead of test
-  methods. Application IDs and existing class selectors remain where the
+  demonstration URL live in external property fixtures instead of test methods.
+  Application IDs and existing class selectors remain where the
   repository provides no verified test-specific attributes; no `data-test`
   attributes were assumed. The XPath exercise intentionally retains relative
-  XPath examples, and no absolute XPath was found.
+  XPath examples, and no absolute XPath was found. Mutable page objects and
+  soft assertions are now method-local; an isolated smoke test uses a unique
+  generated identifier per worker, independent thread-local browser sessions,
+  and concurrent browser-metadata/log-context updates.
 - **Scope of repeated runs:** the smoke target is limited to the local driver
   lifecycle/configuration and makes no application or third-party-site state
   changes. Ran the following command three serial times on 2026-12-24:
@@ -167,9 +256,10 @@ allure open target/allure-report
 ```
 
 For a temporary local server, use `allure serve target/allure-results`.
-Environment metadata is written to the Allure results directory. TestNG remains
-serial; thread-aware logging and `ThreadLocal` drivers are ready for a future
-parallel run, but existing mutable test fields have not been parallelized.
+Environment metadata, including the selected non-production application
+environment, is written to the Allure results directory. Regression UI tests
+remain serial. The parallel smoke test independently validates thread-local
+session isolation and teardown without enabling parallel application workflows.
 
 Reporting validation used a temporary TestNG fixture that loaded only a local
 `data:` page. Its passing case produced a passed Allure result with browser and

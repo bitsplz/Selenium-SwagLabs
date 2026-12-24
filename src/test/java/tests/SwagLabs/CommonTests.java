@@ -4,7 +4,6 @@ import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
@@ -24,14 +23,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("Navigation and browser behavior")
 @Severity(SeverityLevel.NORMAL)
 public class CommonTests extends BaseTest{
-    LoginPage loginPage;
-    @BeforeMethod
-    public void beforeEach(){
+    private LoginPage openLoginPage() {
         getDriver().get(properties.getProperty("URL"));
-        loginPage = new LoginPage(getDriver());
+        return new LoginPage(getDriver());
     }
-    @Test(description = "Verify Page titles")
+    @Test(groups = {"regression", "authenticated"}, description = "Verify Page titles")
     public void verifyPageTitles(){
+        LoginPage loginPage = openLoginPage();
         assertThat(loginPage.getPageTitle()).isEqualTo(properties.getProperty("page_title"));
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(getDriver());
@@ -40,8 +38,9 @@ public class CommonTests extends BaseTest{
         ProductPage productPage = new ProductPage(getDriver());
         assertThat(productPage.getPageTitle()).isEqualTo(properties.getProperty("page_title"));
     }
-    @Test(description = "Verify Page URLs")
+    @Test(groups = {"regression", "authenticated"}, description = "Verify Page URLs")
     public void verifyPageURL(){
+        LoginPage loginPage = openLoginPage();
         assertThat(loginPage.getPageURL()).isEqualTo(properties.getProperty("URL"));
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(getDriver());
@@ -52,13 +51,16 @@ public class CommonTests extends BaseTest{
         assertThat(properties.getProperty("product_page_url")).isEqualTo(s.substring(0, s.length() - 1));
     }
 
-    @Test(description = "Use Assertion on page source")
+    @Test(groups = "regression", description = "Use Assertion on page source")
     public void verifyPageSourceElement(){
+        LoginPage loginPage = openLoginPage();
         assertThat(loginPage.getPageSource()).contains("<meta name=\"description\" content=\"Sauce Labs Swag Labs app\">");
     }
 
-    @Test(description = "Verify social media links in footer are working")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify social media links in footer are working")
     public void windowHandle(){
+        LoginPage loginPage = openLoginPage();
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         HomePage homePage = new HomePage(getDriver());
         Set<String> expectedTitles = Set.of("twitter.com", "www.facebook.com", "www.linkedin.com");

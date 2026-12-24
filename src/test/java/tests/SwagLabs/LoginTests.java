@@ -10,6 +10,7 @@ import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 import pageobjects.swaglabs.HomePage;
 import pageobjects.swaglabs.LoginPage;
+import utils.EnvironmentConfiguration;
 import utils.ReportingListener;
 
 import java.util.Arrays;
@@ -21,11 +22,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Feature("Authentication")
 @Severity(SeverityLevel.BLOCKER)
 public class LoginTests extends BaseTest{
-    LoginPage loginPage;
 
     @DataProvider(name="loginCredentials")
     public Object[][] loginCredentials(){
-        String password = properties.getProperty("password");
+        String password = EnvironmentConfiguration.requireSecret(
+                properties, "password", "SWAGLABS_PASSWORD", "swaglabs.password");
         return Arrays.stream(properties.getProperty("login.users").split(","))
                 .map(String::trim)
                 .map(username -> new Object[]{username, password})
@@ -35,20 +36,23 @@ public class LoginTests extends BaseTest{
     @BeforeMethod
     public void beforeEach(){
         getDriver().get(properties.getProperty("URL"));
-        loginPage = new LoginPage(getDriver());
     }
-    @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully Clicking button")
+    @Test(dataProvider = "loginCredentials", groups = {"regression", "authenticated"},
+            description = "Verify user should Log in Successfully Clicking button")
     public void login(String username, String password){
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(username, password,false);
-        assertLoginOutcome(username);
+        assertLoginOutcome(loginPage, username);
     }
-    @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully pressing Enter")
+    @Test(dataProvider = "loginCredentials", groups = {"regression", "authenticated"},
+            description = "Verify user should Log in Successfully pressing Enter")
     public void loginEnter(String username, String password){
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(username, password,true);
-        assertLoginOutcome(username);
+        assertLoginOutcome(loginPage, username);
     }
 
-    private void assertLoginOutcome(String username) {
+    private void assertLoginOutcome(LoginPage loginPage, String username) {
         if(username.equalsIgnoreCase("locked_out_user")){
             assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
@@ -57,21 +61,27 @@ public class LoginTests extends BaseTest{
             assertThat(homePage.getPageHeading()).isEqualTo("Products");
         }
     }
-    @Test(description = "Verify user should Log out Successfully", priority = 5)
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify user should Log out Successfully", priority = 5)
     public void logout(){
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         loginPage.logout();
         String url = getDriver().getCurrentUrl();
         assertThat(url).isEqualTo(properties.getProperty("URL"));
     }
-    @Test(description = "Verify user should not Log in with invalid email")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify user should not Log in with invalid email")
     public void loginInvalidEmail(){
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(properties.getProperty("invalid_username"), properties.getProperty("password"),false);
         assertThat(loginPage.getErrorMessage().isDisplayed()).isTrue();
         assertThat(loginPage.getErrorMessageText()).isEqualTo(properties.getProperty("invalid_login_error"));
     }
-    @Test(description = "Verify user should not Log in with invalid password")
+    @Test(groups = {"regression", "authenticated"},
+            description = "Verify user should not Log in with invalid password")
     public void loginInvalidPassword(){
+        LoginPage loginPage = new LoginPage(getDriver());
         loginPage.login(properties.getProperty("username"), properties.getProperty("invalid_password"),true);
         assertThat(loginPage.getErrorMessage().isDisplayed()).isTrue();
         assertThat(loginPage.getErrorMessageText()).isEqualTo(properties.getProperty("invalid_login_error"));

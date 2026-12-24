@@ -11,7 +11,7 @@ public class XpathTests extends BaseTest {
     WebElement element;
     @BeforeMethod
     public void beforeEach() {
-        driver.get("http://uitestpractice.com/Students/Form");
+        getDriver().get("http://uitestpractice.com/Students/Form");
     }
 
     @Test(description = "Use different xpath")
@@ -52,10 +52,10 @@ public class XpathTests extends BaseTest {
         element.click();
         assertThat(element.isSelected()).isTrue();
         //verify total count of checkboxes and radio options should be 6
-        assertThat(driver.findElements(By.xpath("//input[@type='checkbox' or @type='radio']")).size()).isEqualTo(6);
+        assertThat(getDriver().findElements(By.xpath("//input[@type='checkbox' or @type='radio']")).size()).isEqualTo(6);
     }
 
     public WebElement getByXpath(String xpath){
-        return driver.findElement(By.xpath(xpath));
+        return getDriver().findElement(By.xpath(xpath));
     }
 }

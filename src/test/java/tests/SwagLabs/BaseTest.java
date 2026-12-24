@@ -1,34 +1,33 @@
 package tests.SwagLabs;
 
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
 import org.testng.asserts.SoftAssert;
+import utils.DriverFactory;
 import utils.UtilsConfig;
 
 import java.util.Properties;
 
 public class BaseTest {
-    protected WebDriver driver;
     protected Properties properties;
     protected Properties XPATH;
-    protected ChromeOptions options;
     protected SoftAssert softAssert;
 
-    @BeforeClass
-    public void setupBeforeTest(){
-        this.options = new ChromeOptions();
-        this.options.addArguments("start-maximized");
-        this.driver = new ChromeDriver(this.options);
+    @BeforeMethod(alwaysRun = true)
+    public void setupBeforeTest() {
         this.properties = UtilsConfig.getProperties("SwagLabs");
         this.XPATH = UtilsConfig.getProperties("xpath");
         this.softAssert = new SoftAssert();
+        DriverFactory.startDriver();
     }
 
-    @AfterClass
-    public void setupAfterSuite() {
-        this.driver.quit();
+    @AfterMethod(alwaysRun = true)
+    public void setupAfterTest() {
+        DriverFactory.quitDriver();
+    }
+
+    protected WebDriver getDriver() {
+        return DriverFactory.getDriver();
     }
 }

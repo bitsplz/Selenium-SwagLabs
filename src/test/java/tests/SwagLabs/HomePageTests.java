@@ -14,10 +14,10 @@ public class HomePageTests extends BaseTest{
 
     @BeforeMethod
     public void beforeEach(){
-        driver.get(properties.getProperty("URL"));
-        loginPage = new LoginPage(driver);
+        getDriver().get(properties.getProperty("URL"));
+        loginPage = new LoginPage(getDriver());
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
-        homePage = new HomePage(driver);
+        homePage = new HomePage(getDriver());
     }
     @Test(description = "Verify Filter should be applied successfully")
     public void applyFilter(){
@@ -27,7 +27,7 @@ public class HomePageTests extends BaseTest{
     @Test(description = "Verify product page should be opened successfully")
     public void goToProductPage(){
         homePage.clickOnProductName(properties.getProperty("product_name"));
-        ProductPage productPage = new ProductPage(driver);
+        ProductPage productPage = new ProductPage(getDriver());
         assertThat(productPage.getProductName()).isEqualTo(properties.getProperty("product_name"));
     }
     @Test(description = "Verify product should be added to cart successfully")

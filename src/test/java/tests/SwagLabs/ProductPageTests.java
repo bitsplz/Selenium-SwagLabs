@@ -14,12 +14,12 @@ public class ProductPageTests extends BaseTest{
     ProductPage productPage;
     @BeforeMethod
     public void beforeEach(){
-        driver.get(properties.getProperty("URL"));
-        loginPage = new LoginPage(driver);
+        getDriver().get(properties.getProperty("URL"));
+        loginPage = new LoginPage(getDriver());
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
-        homePage = new HomePage(driver);
+        homePage = new HomePage(getDriver());
         homePage.clickOnProductName(properties.getProperty("product_name"));
-        productPage = new ProductPage(driver);
+        productPage = new ProductPage(getDriver());
     }
     @Test(description = "Verify add to cart should work on product page successfully")
     public void addToCartProductPage() {

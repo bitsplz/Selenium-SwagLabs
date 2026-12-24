@@ -23,8 +23,8 @@ public class LoginTests extends BaseTest{
 
     @BeforeMethod
     public void beforeEach(){
-        driver.get(properties.getProperty("URL"));
-        loginPage = new LoginPage(driver);
+        getDriver().get(properties.getProperty("URL"));
+        loginPage = new LoginPage(getDriver());
     }
     @Test(dataProvider = "loginCredentials", description = "Verify user should Log in Successfully Clicking button")
     public void login(String username, String password){
@@ -33,7 +33,7 @@ public class LoginTests extends BaseTest{
             assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
         else {
-            HomePage homePage = new HomePage(driver);
+            HomePage homePage = new HomePage(getDriver());
             String login_text = homePage.getPageHeading();
             assertThat(login_text).isEqualTo("Products");
         }
@@ -45,7 +45,7 @@ public class LoginTests extends BaseTest{
             assertThat(loginPage.getErrorMessageText()).isEqualTo("Epic sadface: Sorry, this user has been locked out.");
         }
         else {
-            HomePage homePage = new HomePage(driver);
+            HomePage homePage = new HomePage(getDriver());
             String login_text = homePage.getPageHeading();
             assertThat(login_text).isEqualTo("Products");
         }
@@ -54,7 +54,7 @@ public class LoginTests extends BaseTest{
     public void logout(){
         loginPage.login(properties.getProperty("username"), properties.getProperty("password"),false);
         loginPage.logout();
-        String url = driver.getCurrentUrl();
+        String url = getDriver().getCurrentUrl();
         assertThat(url).isEqualTo(properties.getProperty("URL"));
     }
     @Test(description = "Verify user should not Log in with invalid email")
